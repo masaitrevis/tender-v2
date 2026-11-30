@@ -170,8 +170,13 @@ export function ConfirmDialog({
           </button>
           <button
             onClick={() => {
-              onConfirm();
+              // Close FIRST, then run the confirm action. Multi-step flows
+              // (e.g. the Settings "Clear all data" wipe) advance a state
+              // machine inside onConfirm; calling onClose afterwards would
+              // overwrite that advance with the closing reset and the flow
+              // could never move past the first confirmation step.
               onClose();
+              onConfirm();
             }}
             className={cn(
               'h-9 rounded-lg px-4 text-[13px] font-semibold text-white transition hover:-translate-y-px hover:brightness-105 active:scale-[.98]',
